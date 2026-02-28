@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Keeper HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#17171f;
+  --surface3:#1d1d27;
+  --border:#ffffff0d;
+  --border2:#ffffff17;
+  --border3:#ffffff22;
+  --text:#f0f0ff;
+  --muted:#6b7280;
+  --muted2:#9ca3af;
+  --blue:#3b82f6;
+  --blue-bright:#60a5fa;
+  --blue-dim:rgba(59,130,246,0.10);
+  --blue-glow:rgba(59,130,246,0.22);
+  --green:#10b981;
+  --green-dim:rgba(16,185,129,0.10);
+  --green-glow:rgba(16,185,129,0.20);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,0.10);
+  --amber:#f59e0b;
+  --amber-dim:rgba(245,158,11,0.10);
+  --orange:#f97316;
+  --orange-dim:rgba(249,115,22,0.10);
+  --teal:#14b8a6;
+  --indigo:#818cf8;
+  --pink:#f472b6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+body{
+  font-family:'Inter',-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;
+  overflow-x:hidden;
+  /* carbon fiber texture */
+  background-image:
+    repeating-linear-gradient(45deg,transparent,transparent 2px,rgba(255,255,255,0.013) 2px,rgba(255,255,255,0.013) 4px),
+    repeating-linear-gradient(-45deg,transparent,transparent 2px,rgba(255,255,255,0.013) 2px,rgba(255,255,255,0.013) 4px);
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  background:rgba(10,10,15,0.88);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:0 16px;height:54px;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:32px;height:32px;
+  background:var(--blue);
+  border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  box-shadow:0 0 20px var(--blue-glow),0 2px 8px rgba(0,0,0,0.4);
+}
+.logo-name{font-size:15px;font-weight:700;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.4px;margin-top:1px}
+
+.toggle{
+  display:flex;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:9px;overflow:hidden;
+}
+.toggle-btn{
+  padding:7px 14px;font-size:11px;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;
+  cursor:pointer;border:none;
+  background:transparent;color:var(--muted);
+  transition:all .18s;font-family:'Inter',sans-serif;
+}
+.toggle-btn.on{background:var(--blue);color:#fff;box-shadow:0 0 12px var(--blue-glow)}
+
+/* ── BUDGET STRIP ── */
+.bstrip{
+  background:var(--surface);
+  border-bottom:1px solid var(--border2);
+  display:flex;align-items:stretch;
+  padding:0 16px;
+  gap:0;
+}
+.bitem{
+  display:flex;flex-direction:column;justify-content:center;
+  gap:3px;padding:10px 16px 10px 0;
+  border-right:1px solid var(--border);
+  margin-right:16px;
+}
+.bitem:last-of-type{border-right:none;margin-right:0}
+.blabel{
+  font-size:9px;font-weight:600;
+  letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--muted);
+}
+.bval{
+  font-family:'JetBrains Mono',monospace;
+  font-size:21px;font-weight:500;
+  letter-spacing:-.5px;line-height:1;
+}
+.bval-cap{color:var(--text)}
+.bval-kept{color:var(--amber)}
+.bval-spent{color:var(--orange)}
+.bval-left{color:var(--green)}
+.bval-warn{color:var(--red)}
+
+.bprogress{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;gap:5px;
+  padding-left:4px;
+}
+.bprog-label{font-size:9px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.bprog-track{
+  height:3px;background:var(--border2);
+  border-radius:2px;overflow:hidden;
+}
+.bprog-fill{height:100%;border-radius:2px;transition:width .5s ease,background .3s}
+
+/* ── CONTENT ── */
+.content{padding:14px 16px 80px;max-width:660px;margin:0 auto}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:4px;margin-bottom:14px;
+  overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:6px 13px;border-radius:7px;
+  border:1px solid var(--border2);
+  background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;
+  letter-spacing:.4px;text-transform:uppercase;
+  cursor:pointer;white-space:nowrap;
+  transition:all .15s;font-family:'Inter',sans-serif;
+}
+.tab:hover{color:var(--muted2);border-color:var(--border3)}
+.tab.on{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-bright)}
+
+/* ── SECTION ── */
+.sec{margin-bottom:18px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sec-title{
+  font-size:9px;font-weight:600;
+  letter-spacing:1.8px;text-transform:uppercase;
+  color:var(--muted);
+}
+.sec-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);
+  background:var(--surface2);
+  border:1px solid var(--border);
+  padding:2px 8px;border-radius:20px;
+}
+
+/* ── ALERT ── */
+.alert{
+  background:var(--amber-dim);
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:9px;padding:9px 12px;
+  margin-bottom:12px;
+  font-size:12px;color:var(--amber);
+  display:flex;align-items:flex-start;gap:9px;
+  line-height:1.4;
+}
+.alert-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--amber);flex-shrink:0;margin-top:3px;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── KEEPER CARD ── */
+.kcard{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 13px;margin-bottom:5px;
+  display:flex;align-items:center;gap:11px;
+  transition:border-color .15s,background .15s;
+  cursor:default;
+}
+.kcard:hover{border-color:var(--border2);background:var(--surface2)}
+.kcard.pending{
+  border-color:rgba(245,158,11,.18);
+  background:rgba(245,158,11,.04);
+}
+.kcard.cut{opacity:.3}
+
+.pos-chip{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;font-weight:500;
+  width:28px;text-align:center;
+  padding:3px 0;border-radius:5px;
+  flex-shrink:0;letter-spacing:.3px;
+}
+.pC  {background:rgba(59,130,246,.15);color:#60a5fa}
+.p1B {background:rgba(167,139,250,.15);color:#a78bfa}
+.p2B {background:rgba(16,185,129,.15);color:#34d399}
+.p3B {background:rgba(249,115,22,.15);color:#fb923c}
+.pSS {background:rgba(239,68,68,.15);color:#f87171}
+.pOF {background:rgba(20,184,166,.15);color:#2dd4bf}
+.pSP {background:rgba(236,72,153,.15);color:#f472b6}
+.pRP {background:rgba(99,102,241,.15);color:#818cf8}
+.pMI {background:rgba(6,182,212,.15);color:#22d3ee}
+.pU  {background:rgba(234,179,8,.15);color:#facc15}
+
+.kinfo{flex:1;min-width:0}
+.kname{
+  font-size:13px;font-weight:600;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.kmeta{
+  display:flex;align-items:center;gap:6px;
+  margin-top:3px;
+}
+.ctag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;padding:2px 5px;border-radius:4px;
+  border:1px solid var(--border2);color:var(--muted);
+  background:var(--surface2);letter-spacing:.3px;
+}
+.ctag-FM{background:var(--green-dim);color:#34d399;border-color:rgba(16,185,129,.22)}
+.ctag-L1,.ctag-L2{background:var(--blue-dim);color:var(--blue-bright);border-color:rgba(59,130,246,.22)}
+.ctag-O{background:var(--amber-dim);color:var(--amber);border-color:rgba(245,158,11,.22)}
+.kteam{font-size:11px;color:var(--muted);font-weight:500}
+.knote{
+  font-size:10px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:160px;flex:1;min-width:0;
+}
+
+.kright{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.ksal{
+  font-family:'JetBrains Mono',monospace;
+  font-size:17px;font-weight:500;
+  color:var(--text);letter-spacing:-.5px;
+}
+.tier-pip{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pip1{background:var(--green);box-shadow:0 0 7px var(--green-glow)}
+.pip2{background:var(--blue);box-shadow:0 0 7px var(--blue-glow)}
+.pip3{background:var(--amber)}
+.pipP{background:var(--amber);animation:pulse 1.5s infinite}
+.pipX{background:var(--muted)}
+
+/* ── NEEDS GRID ── */
+.needs-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.ncell{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;padding:10px 6px;text-align:center;
+  transition:all .15s;
+}
+.ncell.filled{border-color:rgba(16,185,129,.28);background:var(--green-dim)}
+.ncell.part{border-color:rgba(245,158,11,.22);background:var(--amber-dim)}
+.npos{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.nstat{font-size:10px;color:var(--muted);margin-top:2px;font-weight:500}
+.nstat.ok{color:var(--green)}
+.nstat.no{color:var(--red)}
+.nstat.part{color:var(--amber)}
+
+/* ── TARGETS ── */
+.tcard{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;padding:9px 12px;
+  margin-bottom:5px;
+  display:flex;align-items:center;gap:10px;
+}
+.tname{flex:1;font-size:13px;font-weight:500}
+.tmax{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  background:var(--green-dim);color:var(--green);
+  padding:2px 8px;border-radius:4px;white-space:nowrap;
+  border:1px solid rgba(16,185,129,.2);
+}
+.tnote{font-size:10px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── ALLOC TABLE ── */
+.alloc{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.arow{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-bottom:1px solid var(--border);
+}
+.arow:last-child{border-bottom:none}
+.alabel{width:75px;font-size:12px;font-weight:500;color:var(--muted2)}
+.abar{flex:1;height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.afill{height:100%;border-radius:2px}
+.aamt{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;width:56px;text-align:right;font-weight:500;
+}
+
+.scenarios{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+  margin-top:10px;
+}
+.srow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;border-bottom:1px solid var(--border);
+}
+.srow:last-child{border-bottom:none}
+.slabel{font-size:12px;font-weight:600}
+.ssub{font-size:11px;color:var(--muted);margin-top:2px}
+.sval{
+  font-family:'JetBrains Mono',monospace;
+  font-size:22px;font-weight:500;letter-spacing:-.5px;
+}
+
+.callout{
+  border-left:2px solid var(--blue);
+  background:var(--blue-dim);
+  border-radius:0 8px 8px 0;
+  padding:10px 12px;
+  font-size:12px;color:var(--muted2);
+  line-height:1.6;margin-top:10px;
+}
+
+/* ── FORMS ── */
+.form-row{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;
+}
+.fi{
+  flex:1;min-width:100px;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:7px;padding:9px 11px;
+  color:var(--text);
+  font-family:'Inter',sans-serif;font-size:13px;
+  outline:none;transition:border-color .15s;
+  -webkit-appearance:none;
+}
+.fi:focus{border-color:var(--blue)}
+.fi::placeholder{color:var(--muted)}
+.fi-sm{flex:none;width:66px}
+.fi-xs{flex:none;width:56px}
+select.fi{cursor:pointer}
+select.fi option{background:#17171f}
+.btn{
+  background:var(--blue);color:#fff;
+  border:none;border-radius:7px;
+  padding:9px 16px;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:opacity .15s;
+  box-shadow:0 0 14px var(--blue-glow);
+}
+.btn:hover{opacity:.85}
+.btn-x{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:6px;padding:4px 8px;
+  font-size:13px;cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:color .15s,border-color .15s;
+}
+.btn-x:hover{color:var(--red);border-color:rgba(239,68,68,.3)}
+
+/* ── DRAFT HERO ── */
+.draft-hero{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:14px;padding:22px 20px 18px;
+  text-align:center;margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.draft-hero::before{
+  content:'';position:absolute;
+  top:-50px;left:50%;transform:translateX(-50%);
+  width:220px;height:100px;
+  background:var(--blue);
+  filter:blur(70px);opacity:.10;
+  pointer-events:none;
+}
+.dhero-label{
+  font-size:9px;font-weight:600;
+  letter-spacing:1.8px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;
+}
+.dhero-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:72px;font-weight:500;
+  line-height:1;letter-spacing:-4px;
+  transition:color .3s;
+}
+.dhero-sub{font-size:11px;color:var(--muted);margin-top:8px}
+
+.acqcard{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;padding:9px 12px;
+  margin-bottom:5px;
+  display:flex;align-items:center;gap:10px;
+}
+.acqname{flex:1;font-size:13px;font-weight:500}
+.acqprice{
+  font-family:'JetBrains Mono',monospace;
+  font-size:18px;font-weight:500;color:var(--orange);
+}
+
+.empty{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+
+/* ── SEASON TABS ── */
+.tab-season{
+  padding:6px 13px;border-radius:7px;
+  border:1px solid var(--border);
+  background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;
+  letter-spacing:.4px;text-transform:uppercase;
+  cursor:default;white-space:nowrap;
+  font-family:'Inter',sans-serif;
+  opacity:.45;
+  display:flex;align-items:center;gap:6px;
+}
+.season-pill{
+  font-size:8px;font-weight:700;
+  letter-spacing:.8px;text-transform:uppercase;
+  background:var(--surface3);
+  color:var(--muted);
+  border:1px solid var(--border2);
+  padding:1px 5px;border-radius:3px;
+}
+
+/* ── TRADE ANALYZER ── */
+.trade-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.trade-side{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.trade-side-header{
+  padding:9px 12px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.trade-player{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;border-bottom:1px solid var(--border);
+}
+.trade-player:last-child{border-bottom:none}
+.trade-pname{flex:1;font-size:13px;font-weight:500}
+.trade-pstat{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--muted);
+}
+.trade-empty{padding:14px 12px;font-size:12px;color:var(--muted);text-align:center}
+
+.trade-add-row{
+  display:flex;gap:6px;padding:8px 12px;
+  border-top:1px solid var(--border);
+  flex-wrap:wrap;
+}
+
+.trade-verdict{
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  overflow:hidden;
+  margin-bottom:10px;
+}
+.verdict-row{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 14px;border-bottom:1px solid var(--border);
+}
+.verdict-row:last-child{border-bottom:none}
+.verdict-label{
+  font-size:10px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);
+  width:80px;flex-shrink:0;margin-top:1px;
+}
+.verdict-val{font-size:13px;flex:1;line-height:1.5}
+
+.cap-delta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:22px;font-weight:500;letter-spacing:-.5px;
+}
+.cap-pos{color:var(--green)}
+.cap-neg{color:var(--red)}
+.cap-neu{color:var(--muted)}
+
+.bl-pill{
+  display:inline-block;
+  font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:4px;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.bl-buy{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,.22)}
+.bl-sell{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.22)}
+.bl-neutral{background:var(--surface2);color:var(--muted);border:1px solid var(--border2)}
+
+.notes-area{
+  width:100%;background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:7px;padding:9px 11px;
+  color:var(--text);
+  font-family:'Inter',sans-serif;font-size:13px;
+  outline:none;resize:none;min-height:70px;
+  line-height:1.5;transition:border-color .15s;
+}
+.notes-area:focus{border-color:var(--blue)}
+.notes-area::placeholder{color:var(--muted)}
+
+/* ── FREE AGENTS ── */
+.fa-filter-row{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.fa-chip{
+  padding:5px 12px;border-radius:6px;
+  border:1px solid var(--border2);
+  background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+  font-family:'Inter',sans-serif;
+}
+.fa-chip:hover{color:var(--muted2);border-color:var(--border3)}
+.fa-chip.on{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-bright)}
+
+.fa-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 13px;margin-bottom:5px;
+  display:flex;align-items:center;gap:11px;
+  transition:border-color .15s;
+}
+.fa-card:hover{border-color:var(--border2)}
+.fa-name{flex:1;font-size:13px;font-weight:500}
+.fa-team{font-size:11px;color:var(--muted)}
+.fa-note{font-size:11px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-pri{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:500;
+  padding:2px 7px;border-radius:4px;
+}
+.fa-hot{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.fa-warm{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.fa-cool{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+/* ── PANEL INPUT ── */
+.panel-form{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:10px;overflow:hidden;
+  margin-bottom:14px;
+}
+.panel-form-inner{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding:10px 12px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">⚾</div>
+    <div>
+      <div class="logo-name">Keeper HQ</div>
+      <div class="logo-sub">NL Only · 10-Team · $145 Cap</div>
+    </div>
+  </div>
+  <div class="toggle">
+    <button class="toggle-btn on" id="btn-r" onclick="setMode('research')">Research</button>
+    <button class="toggle-btn" id="btn-d" onclick="setMode('draft')">Draft Day</button>
+  </div>
+</div>
+
+<!-- BUDGET STRIP -->
+<div class="bstrip">
+  <div class="bitem">
+    <div class="blabel">Cap</div>
+    <div class="bval bval-cap">$145</div>
+  </div>
+  <div class="bitem">
+    <div class="blabel">Kept</div>
+    <div class="bval bval-kept" id="b-kept">—</div>
+  </div>
+  <div class="bitem">
+    <div class="blabel">Spent</div>
+    <div class="bval bval-spent" id="b-spent">$0</div>
+  </div>
+  <div class="bitem">
+    <div class="blabel">Left</div>
+    <div class="bval bval-left" id="b-left">—</div>
+  </div>
+  <div class="bprogress">
+    <div class="bprog-label">Budget used</div>
+    <div class="bprog-track">
+      <div class="bprog-fill" id="b-prog" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESEARCH MODE ═══════════ -->
+<div id="mode-r" class="content">
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('keepers')">Keepers</button>
+    <button class="tab" onclick="showTab('needs')">Positions</button>
+    <button class="tab" onclick="showTab('targets')">Targets</button>
+    <button class="tab" onclick="showTab('budget')">Budget</button>
+    <div class="tab-season">Trades <span class="season-pill">Season</span></div>
+    <div class="tab-season">Free Agents <span class="season-pill">Season</span></div>
+  </div>
+
+  <!-- KEEPERS TAB -->
+  <div id="tab-keepers">
+    <div class="alert">
+      <div class="alert-dot"></div>
+      <span><strong>2 spring decisions pending:</strong> Vodnik (wins closer job?) · Mauricio (earns PT?)</span>
+    </div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">Tier 1 — Untouchable</div><div class="sec-badge" id="t1b"></div></div><div id="l1"></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">Tier 2 — Strong Keeps</div><div class="sec-badge" id="t2b"></div></div><div id="l2"></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">Tier 3 — Solid</div><div class="sec-badge" id="t3b"></div></div><div id="l3"></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">Pending — Spring Watch</div><div class="sec-badge" id="tpb"></div></div><div id="lp"></div></div>
+    <div class="sec"><div class="sec-head"><div class="sec-title">Confirmed Cuts</div><div class="sec-badge" id="txb"></div></div><div id="lx"></div></div>
+  </div>
+
+  <!-- NEEDS TAB -->
+  <div id="tab-needs" style="display:none">
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Starting Lineup Slots</div></div>
+      <div class="needs-grid" id="needs-grid"></div>
+      <div class="callout">
+        1B and CI are completely empty — spend real money here ($20–30 total). Need 3 more OF starters. Pitching is deep: Sale, Priester, Palencia, Pagan, Holmes, Painter, Sproat all kept. Reserve max $5–8 for arms.
+      </div>
+    </div>
+  </div>
+
+  <!-- TARGETS TAB -->
+  <div id="tab-targets" style="display:none">
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Auction Watch List</div></div>
+      <div id="targets-list"></div>
+      <div class="form-row">
+        <input class="fi" id="t-name" placeholder="Player name" />
+        <select class="fi fi-sm" id="t-pos">
+          <option>1B</option><option>2B</option><option>3B</option><option>SS</option>
+          <option>C</option><option>OF</option><option>SP</option><option>RP</option>
+          <option>CI</option><option>MI</option><option>U</option>
+        </select>
+        <input class="fi fi-xs" id="t-max" type="number" placeholder="Max" />
+        <input class="fi" id="t-note" placeholder="Note" style="min-width:90px" />
+        <button class="btn" onclick="addTarget()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUDGET TAB -->
+  <div id="tab-budget" style="display:none">
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Auction Allocation</div></div>
+      <div class="alloc">
+        <div class="arow">
+          <div class="alabel">1B / CI</div>
+          <div class="abar"><div class="afill" style="width:42%;background:var(--red)"></div></div>
+          <div class="aamt" style="color:var(--red)">$20–30</div>
+        </div>
+        <div class="arow">
+          <div class="alabel">Outfield</div>
+          <div class="abar"><div class="afill" style="width:33%;background:var(--orange)"></div></div>
+          <div class="aamt" style="color:var(--orange)">$18–25</div>
+        </div>
+        <div class="arow">
+          <div class="alabel">Utility</div>
+          <div class="abar"><div class="afill" style="width:14%;background:var(--amber)"></div></div>
+          <div class="aamt" style="color:var(--amber)">$8–12</div>
+        </div>
+        <div class="arow">
+          <div class="alabel">Pitching</div>
+          <div class="abar"><div class="afill" style="width:8%;background:var(--blue)"></div></div>
+          <div class="aamt" style="color:var(--blue-bright)">$5–8</div>
+        </div>
+        <div class="arow">
+          <div class="alabel">Reserve</div>
+          <div class="abar"><div class="afill" style="width:3%;background:var(--muted)"></div></div>
+          <div class="aamt" style="color:var(--muted)">$1+</div>
+        </div>
+      </div>
+      <div class="callout">
+        Pitching is already elite — Sale, Priester, Palencia, Pagan, Holmes, Painter, Sproat all kept. Load up on offense. 1B is the single biggest need.
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Budget Scenarios</div></div>
+      <div class="scenarios">
+        <div class="srow">
+          <div><div class="slabel">Recommended — cut Manaea, Mauricio, Smith-Shawver</div><div class="ssub">Saves $14 vs. keeping all three · most auction flexibility</div></div>
+          <div class="sval" style="color:var(--green)">$71.50</div>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">+ Keep Vodnik (wins closer job)</div><div class="ssub">Monitor in spring — closer upside only</div></div>
+          <div class="sval" style="color:var(--amber)">$64.00</div>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">+ Keep Mauricio (earns PT)</div><div class="ssub">Only if real path to Mets playing time</div></div>
+          <div class="sval" style="color:var(--orange)">$67.50</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- TRADE ANALYZER TAB -->
+  <div id="tab-trades" style="display:none">
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Trade Analyzer</div></div>
+
+      <div class="trade-sides">
+        <!-- YOU GIVE -->
+        <div class="trade-side">
+          <div class="trade-side-header">
+            <span>You Give</span>
+            <span id="give-sal" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange)">$0</span>
+          </div>
+          <div id="give-list"><div class="trade-empty">No players added</div></div>
+          <div class="trade-add-row">
+            <input class="fi" id="give-name" placeholder="Player name" style="min-width:80px" />
+            <input class="fi fi-xs" id="give-sal-in" type="number" placeholder="$" />
+            <button class="btn" style="padding:7px 11px;font-size:12px" onclick="addTradePlayer('give')">+</button>
+          </div>
+        </div>
+        <!-- YOU GET -->
+        <div class="trade-side">
+          <div class="trade-side-header">
+            <span>You Get</span>
+            <span id="get-sal" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green)">$0</span>
+          </div>
+          <div id="get-list"><div class="trade-empty">No players added</div></div>
+          <div class="trade-add-row">
+            <input class="fi" id="get-name" placeholder="Player name" style="min-width:80px" />
+            <input class="fi fi-xs" id="get-sal-in" type="number" placeholder="$" />
+            <button class="btn" style="padding:7px 11px;font-size:12px" onclick="addTradePlayer('get')">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERDICT -->
+      <div class="trade-verdict">
+        <div class="verdict-row">
+          <div class="verdict-label">Cap Impact</div>
+          <div class="verdict-val">
+            <span class="cap-delta cap-neu" id="cap-delta">—</span>
+            <span style="font-size:11px;color:var(--muted);margin-left:8px" id="cap-delta-label">Add players to both sides</span>
+          </div>
+        </div>
+        <div class="verdict-row">
+          <div class="verdict-label">Signal</div>
+          <div class="verdict-val" id="trade-signal">
+            <span class="bl-pill bl-neutral">—</span>
+          </div>
+        </div>
+        <div class="verdict-row" style="align-items:flex-start">
+          <div class="verdict-label" style="margin-top:2px">Notes</div>
+          <div class="verdict-val">
+            <textarea class="notes-area" id="trade-notes" placeholder="Buy low on upside, sell high on hot streak, injury risk, etc…" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="flex:1;background:var(--surface2);color:var(--muted);box-shadow:none;border:1px solid var(--border2)" onclick="clearTrade()">Clear Trade</button>
+        <select class="fi fi-sm" id="signal-select" onchange="setSignal()" style="flex:none;width:110px">
+          <option value="">Signal…</option>
+          <option value="buy">Buy Low</option>
+          <option value="sell">Sell High</option>
+          <option value="neutral">Neutral</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- FREE AGENTS TAB -->
+  <div id="tab-fa" style="display:none">
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Free Agent Tracker</div></div>
+
+      <div class="fa-filter-row" id="fa-filters">
+        <button class="fa-chip on" onclick="setFaFilter('ALL')">All</button>
+        <button class="fa-chip" onclick="setFaFilter('SP')">SP</button>
+        <button class="fa-chip" onclick="setFaFilter('RP')">RP</button>
+        <button class="fa-chip" onclick="setFaFilter('OF')">OF</button>
+        <button class="fa-chip" onclick="setFaFilter('1B')">1B</button>
+        <button class="fa-chip" onclick="setFaFilter('2B')">2B</button>
+        <button class="fa-chip" onclick="setFaFilter('3B')">3B</button>
+        <button class="fa-chip" onclick="setFaFilter('SS')">SS</button>
+        <button class="fa-chip" onclick="setFaFilter('C')">C</button>
+        <button class="fa-chip" onclick="setFaFilter('RP')">RP</button>
+      </div>
+
+      <div id="fa-list"></div>
+
+      <div class="form-row" style="margin-top:10px">
+        <input class="fi" id="fa-name" placeholder="Player name" />
+        <select class="fi fi-sm" id="fa-pos">
+          <option>SP</option><option>RP</option><option>OF</option><option>1B</option>
+          <option>2B</option><option>3B</option><option>SS</option><option>C</option>
+          <option>CI</option><option>MI</option><option>U</option>
+        </select>
+        <input class="fi fi-sm" id="fa-team" placeholder="Team" />
+        <select class="fi fi-sm" id="fa-pri">
+          <option value="hot">🔥 Hot</option>
+          <option value="warm">Warm</option>
+          <option value="cool">Monitor</option>
+        </select>
+        <input class="fi" id="fa-note" placeholder="Note" />
+        <button class="btn" onclick="addFa()">Add</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div id="mode-d" class="content" style="display:none">
+
+  <div class="draft-hero">
+    <div class="dhero-label">Available to Spend</div>
+    <div class="dhero-num bval-left" id="d-num">$71</div>
+    <div class="dhero-sub" id="d-sub">$73.50 committed · $0 spent today</div>
+  </div>
+
+  <div class="panel-form">
+    <div class="panel-form-inner">
+      <input class="fi" id="d-name" placeholder="Player name" style="flex:2;min-width:120px" />
+      <select class="fi fi-sm" id="d-pos">
+        <option>1B</option><option>2B</option><option>3B</option><option>SS</option>
+        <option>C</option><option>OF</option><option>SP</option><option>RP</option>
+        <option>CI</option><option>MI</option><option>U</option>
+      </select>
+      <input class="fi fi-xs" id="d-price" type="number" placeholder="$" min="1" />
+      <button class="btn" onclick="addAcq()">Won ✓</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">Still Need</div></div>
+    <div class="needs-grid" id="d-needs"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Acquired Today</div>
+      <div class="sec-badge" id="acq-badge">0 · $0</div>
+    </div>
+    <div id="acq-list"><div class="empty">No players won yet</div></div>
+  </div>
+</div>
+
+<script>
+const CAP = 145;
+
+const keepers = [
+  // Tier 1
+  {n:"Chris Sale",      pos:"SP", sal:13,  con:"L1", t:1, team:"ATL", note:"Cy Young 2025 · ace anchor"},
+  {n:"Jesús Made",      pos:"MI", sal:4,   con:"FM", t:1, team:"MIL", note:"#3 prospect · .285/.379/.413 · 47 SB"},
+  {n:"JJ Wetherholt",   pos:"SS", sal:4,   con:"FM", t:1, team:"STL", note:"#5 prospect · NL ROY favorite · breaking camp"},
+  {n:"Hunter Goodman",  pos:"C",  sal:2,   con:"S1", t:1, team:"COL", note:".278 / 31 HR / 91 RBI · All-Star · Silver Slugger"},
+  {n:"Daniel Palencia", pos:"RP", sal:5,   con:"S1", t:1, team:"CHC", note:"Opening Day closer · 22 SV · 2.91 ERA"},
+  {n:"Quinn Priester",  pos:"SP", sal:5,   con:"S1", t:1, team:"MIL", note:"13-3 · 3.32 ERA in 2025"},
+  {n:"Eugenio Suarez",  pos:"3B", sal:13,  con:"L2", t:1, team:"CIN", note:"49 HR · 118 RBI · All-Star · GABP home"},
+  // Tier 2
+  {n:"Andrew Painter",  pos:"SP", sal:3,   con:"FM", t:2, team:"PHI", note:"Spring debut Sun · command back · Opening Day"},
+  {n:"Brandon Sproat",  pos:"SP", sal:3,   con:"FM", t:2, team:"MIL", note:"Top-100 arm · rotation upside"},
+  {n:"Josue De Paula",  pos:"OF", sal:4,   con:"FM", t:2, team:"LAD", note:"#15 overall · .250/.391/.400 · 32 SB"},
+  {n:"Grant Holmes",    pos:"SP", sal:1.5, con:"S1", t:2, team:"ATL", note:"3.99 ERA 2025 · healthy · cheapest keep"},
+  {n:"Emilio Pagan",    pos:"RP", sal:6,   con:"L1", t:2, team:"CIN", note:"Confirmed closer · contending team"},
+  // Tier 3
+  {n:"Luis Garcia Jr.", pos:"2B", sal:5,   con:"S1", t:3, team:"WAS", note:".252 / 16 HR · unlucky BABIP · bounce-back"},
+  {n:"Harrison Bader",  pos:"OF", sal:5,   con:"S1", t:3, team:"SF",  note:"17 HR · .796 OPS · confirmed SF CF starter"},
+  // Pending
+  {n:"Victor Vodnik",   pos:"RP", sal:7.5, con:"L1", t:"P", team:"COL", note:"Keep ONLY if wins COL closer job"},
+  {n:"Ronny Mauricio",  pos:"U",  sal:4,   con:"S1", t:"P", team:"NYM", note:"Monitor PT · crowded Mets infield"},
+  // Cuts
+  {n:"Sean Manaea",     pos:"SP", sal:7.5, con:"L2", t:"X", team:"NYM", note:"5.64 ERA · elbow/oblique history · too expensive"},
+  {n:"AJ Smith-Shawver",pos:"SP", sal:2.5, con:"S1", t:"X", team:"ATL", note:"Tommy John Jun 2025 · misses most/all of 2026"},
+];
+
+const posNeeds = [
+  {pos:"C",  total:2, kept:1},
+  {pos:"1B", total:1, kept:0},
+  {pos:"2B", total:1, kept:1},
+  {pos:"3B", total:1, kept:1},
+  {pos:"SS", total:1, kept:1},
+  {pos:"MI", total:1, kept:1},
+  {pos:"CI", total:1, kept:0},
+  {pos:"OF", total:5, kept:2},
+  {pos:"U",  total:2, kept:0},
+  {pos:"SP", total:7, kept:5},
+  {pos:"RP", total:3, kept:2},
+];
+
+let targets = [
+  {n:"Top NL 1B", pos:"1B", max:28, note:"Biggest need — spend here"},
+  {n:"Solid NL OF", pos:"OF", max:18, note:"Need 3 more OF starters"},
+  {n:"CI depth bat", pos:"CI", max:12, note:"Corner infield coverage"},
+];
+
+let acqs = [];
+
+const confirmed = () => keepers.filter(k => k.t !== 'X' && k.t !== 'P');
+const getKept   = () => confirmed().reduce((s,k) => s+k.sal, 0);
+const getSpent  = () => acqs.reduce((s,a) => s+a.price, 0);
+const getLeft   = () => CAP - getKept() - getSpent();
+const fmt       = n => n%1===0 ? n : n.toFixed(1);
+
+function updateBudget() {
+  const kept = getKept(), spent = getSpent(), left = getLeft();
+  const pct = Math.min(100, ((kept+spent)/CAP)*100);
+
+  document.getElementById('b-kept').textContent  = `$${fmt(kept)}`;
+  document.getElementById('b-spent').textContent = `$${spent}`;
+  document.getElementById('b-left').textContent  = `$${fmt(left)}`;
+
+  const lEl = document.getElementById('b-left');
+  lEl.className = 'bval ' + (left<20 ? 'bval-warn' : left<40 ? 'bval-spent' : 'bval-left');
+
+  const fill = document.getElementById('b-prog');
+  fill.style.width = pct+'%';
+  fill.style.background = pct>85 ? 'var(--red)' : pct>65 ? 'var(--amber)' : 'var(--green)';
+
+  const dn = document.getElementById('d-num');
+  if (dn) {
+    dn.textContent = `$${Math.round(left)}`;
+    dn.className = 'dhero-num ' + (left<20 ? 'bval-warn' : left<40 ? 'bval-spent' : 'bval-left');
+  }
+  const ds = document.getElementById('d-sub');
+  if (ds) ds.textContent = `$${fmt(kept)} committed · $${spent} spent today`;
+}
+
+function renderKeepers() {
+  const grps = {1:[],2:[],3:[],P:[],X:[]};
+  keepers.forEach(k => grps[k.t].push(k));
+
+  [{t:1,l:'l1',b:'t1b'},{t:2,l:'l2',b:'t2b'},{t:3,l:'l3',b:'t3b'},{t:'P',l:'lp',b:'tpb'},{t:'X',l:'lx',b:'txb'}]
+  .forEach(({t,l,b}) => {
+    const list = grps[t];
+    const sal  = list.filter(k=>k.t!=='X').reduce((s,k)=>s+k.sal,0);
+    document.getElementById(b).textContent = t==='X' ? `${list.length} players` : `${list.length} · $${fmt(sal)}`;
+    document.getElementById(l).innerHTML = list.map(k => `
+      <div class="kcard ${k.t==='P'?'pending':''} ${k.t==='X'?'cut':''}">
+        <div class="pos-chip p${k.pos}">${k.pos}</div>
+        <div class="kinfo">
+          <div class="kname">${k.n}</div>
+          <div class="kmeta">
+            <span class="ctag ctag-${k.con}">${k.con}</span>
+            <span class="kteam">${k.team}</span>
+            <span class="knote">${k.note}</span>
+          </div>
+        </div>
+        <div class="kright">
+          <div class="ksal">$${k.sal}</div>
+          <div class="tier-pip pip${k.t}"></div>
+        </div>
+      </div>`).join('') || '<div class="empty">None</div>';
+  });
+}
+
+function renderNeeds(elId, extraAcqs=[]) {
+  const grid = document.getElementById(elId);
+  if (!grid) return;
+  grid.innerHTML = posNeeds.map(n => {
+    const bonus = extraAcqs.filter(a=>a.pos===n.pos).length;
+    const filled = n.kept + bonus;
+    const status = filled >= n.total ? 'filled' : filled > 0 ? 'part' : '';
+    const label  = filled >= n.total ? '✓' : filled>0 ? `${n.total-filled} more` : `Need ${n.total}`;
+    const cls    = filled >= n.total ? 'ok' : filled>0 ? 'part' : 'no';
+    return `<div class="ncell ${status}">
+      <div class="npos">${n.pos}</div>
+      <div class="nstat ${cls}">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTargets() {
+  const el = document.getElementById('targets-list');
+  el.innerHTML = targets.length
+    ? targets.map((t,i) => `
+        <div class="tcard">
+          <div class="pos-chip p${t.pos}">${t.pos}</div>
+          <div class="tname">${t.n}</div>
+          <div class="tmax">max $${t.max}</div>
+          <div class="tnote">${t.note}</div>
+          <button class="btn-x" onclick="removeTarget(${i})">✕</button>
+        </div>`).join('')
+    : '<div class="empty">No targets yet</div>';
+}
+
+function addTarget() {
+  const n = document.getElementById('t-name').value.trim();
+  if (!n) return;
+  targets.push({
+    n,
+    pos:  document.getElementById('t-pos').value,
+    max:  parseInt(document.getElementById('t-max').value)||0,
+    note: document.getElementById('t-note').value.trim(),
+  });
+  ['t-name','t-max','t-note'].forEach(id => document.getElementById(id).value='');
+  renderTargets();
+}
+
+function removeTarget(i) { targets.splice(i,1); renderTargets(); }
+
+function addAcq() {
+  const n = document.getElementById('d-name').value.trim();
+  if (!n) return;
+  acqs.push({
+    n,
+    pos:   document.getElementById('d-pos').value,
+    price: parseInt(document.getElementById('d-price').value)||1,
+  });
+  document.getElementById('d-name').value='';
+  document.getElementById('d-price').value='';
+  renderAcqs(); renderNeeds('d-needs',acqs); updateBudget();
+}
+
+function removeAcq(i) {
+  acqs.splice(i,1);
+  renderAcqs(); renderNeeds('d-needs',acqs); updateBudget();
+}
+
+function renderAcqs() {
+  const el = document.getElementById('acq-list');
+  const badge = document.getElementById('acq-badge');
+  const total = acqs.reduce((s,a)=>s+a.price,0);
+  badge.textContent = `${acqs.length} players · $${total}`;
+  el.innerHTML = acqs.length
+    ? acqs.map((a,i) => `
+        <div class="acqcard">
+          <div class="pos-chip p${a.pos}">${a.pos}</div>
+          <div class="acqname">${a.n}</div>
+          <div class="acqprice">$${a.price}</div>
+          <button class="btn-x" onclick="removeAcq(${i})">✕</button>
+        </div>`).join('')
+    : '<div class="empty">No players won yet</div>';
+}
+
+function setMode(m) {
+  document.getElementById('mode-r').style.display = m==='research'?'':'none';
+  document.getElementById('mode-d').style.display = m==='draft'?'':'none';
+  document.getElementById('btn-r').classList.toggle('on',m==='research');
+  document.getElementById('btn-d').classList.toggle('on',m==='draft');
+  if (m==='draft') { renderNeeds('d-needs',acqs); renderAcqs(); }
+  updateBudget();
+}
+
+function showTab(t) {
+  ['keepers','needs','targets','budget','trades','fa'].forEach(id => {
+    const el = document.getElementById(`tab-${id}`);
+    if (el) el.style.display = id===t?'':'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('on',['keepers','needs','targets','budget','trades','fa'][i]===t);
+  });
+  if (t==='needs') renderNeeds('needs-grid');
+}
+
+// ── TRADE ANALYZER ──
+let tradeSides = {give:[], get:[]};
+let tradeSignal = '';
+
+function addTradePlayer(side) {
+  const nameId = `${side}-name`, salId = `${side}-sal-in`;
+  const n = document.getElementById(nameId).value.trim();
+  const sal = parseFloat(document.getElementById(salId).value)||0;
+  if (!n) return;
+  tradeSides[side].push({n, sal});
+  document.getElementById(nameId).value='';
+  document.getElementById(salId).value='';
+  renderTrade();
+}
+
+function removeTradePl(side, i) {
+  tradeSides[side].splice(i,1); renderTrade();
+}
+
+function renderTrade() {
+  ['give','get'].forEach(side => {
+    const list = tradeSides[side];
+    const sal = list.reduce((s,p)=>s+p.sal,0);
+    document.getElementById(`${side}-sal`).textContent = `$${fmt(sal)}`;
+    const el = document.getElementById(`${side}-list`);
+    el.innerHTML = list.length
+      ? list.map((p,i) => `
+          <div class="trade-player">
+            <div class="trade-pname">${p.n}</div>
+            <div class="trade-pstat">$${fmt(p.sal)}</div>
+            <button class="btn-x" onclick="removeTradePl('${side}',${i})">✕</button>
+          </div>`).join('')
+      : '<div class="trade-empty">No players added</div>';
+  });
+
+  const giveSal = tradeSides.give.reduce((s,p)=>s+p.sal,0);
+  const getSal  = tradeSides.get.reduce((s,p)=>s+p.sal,0);
+  const delta   = getSal - giveSal;
+  const deltaEl = document.getElementById('cap-delta');
+  const labelEl = document.getElementById('cap-delta-label');
+
+  if (!tradeSides.give.length && !tradeSides.get.length) {
+    deltaEl.textContent='—'; deltaEl.className='cap-delta cap-neu';
+    labelEl.textContent='Add players to both sides';
+  } else {
+    deltaEl.textContent = (delta>0?'+':'') + `$${fmt(Math.abs(delta))}`;
+    deltaEl.className = 'cap-delta ' + (delta>0?'cap-neg':delta<0?'cap-pos':'cap-neu');
+    labelEl.textContent = delta>0 ? 'you take on more salary' : delta<0 ? 'you shed salary' : 'salary neutral';
+  }
+}
+
+function setSignal() {
+  const val = document.getElementById('signal-select').value;
+  tradeSignal = val;
+  const el = document.getElementById('trade-signal');
+  const map = {
+    buy: '<span class="bl-pill bl-buy">Buy Low</span>',
+    sell: '<span class="bl-pill bl-sell">Sell High</span>',
+    neutral: '<span class="bl-pill bl-neutral">Neutral</span>',
+    '': '<span class="bl-pill bl-neutral">—</span>',
+  };
+  el.innerHTML = map[val]||map[''];
+}
+
+function clearTrade() {
+  tradeSides = {give:[],get:[]};
+  tradeSignal='';
+  document.getElementById('trade-notes').value='';
+  document.getElementById('signal-select').value='';
+  setSignal(); renderTrade();
+}
+
+// ── FREE AGENTS ──
+let faPlayers = [];
+let faFilter = 'ALL';
+
+function addFa() {
+  const n = document.getElementById('fa-name').value.trim();
+  if (!n) return;
+  faPlayers.push({
+    n,
+    pos:  document.getElementById('fa-pos').value,
+    team: document.getElementById('fa-team').value.trim(),
+    pri:  document.getElementById('fa-pri').value,
+    note: document.getElementById('fa-note').value.trim(),
+  });
+  ['fa-name','fa-team','fa-note'].forEach(id => document.getElementById(id).value='');
+  renderFa();
+}
+
+function removeFa(i) { faPlayers.splice(i,1); renderFa(); }
+
+function setFaFilter(pos) {
+  faFilter = pos;
+  document.querySelectorAll('.fa-chip').forEach(el => {
+    el.classList.toggle('on', el.textContent.trim()===pos || (pos==='ALL' && el.textContent.trim()==='All'));
+  });
+  renderFa();
+}
+
+function renderFa() {
+  const el = document.getElementById('fa-list');
+  const list = faFilter==='ALL' ? faPlayers : faPlayers.filter(p=>p.pos===faFilter);
+  const priMap = {hot:'fa-hot',warm:'fa-warm',cool:'fa-cool'};
+  const priLabel = {hot:'🔥 Hot',warm:'Warm',cool:'Monitor'};
+  el.innerHTML = list.length
+    ? list.map((p,i) => `
+        <div class="fa-card">
+          <div class="pos-chip p${p.pos}">${p.pos}</div>
+          <div class="fa-name">${p.n}</div>
+          <div class="fa-team">${p.team}</div>
+          <div class="fa-note">${p.note}</div>
+          <span class="fa-pri ${priMap[p.pri]}">${priLabel[p.pri]}</span>
+          <button class="btn-x" onclick="removeFa(${faPlayers.indexOf(p)})">✕</button>
+        </div>`).join('')
+    : '<div class="empty">No free agents tracked yet</div>';
+}
+
+// init FA
+renderFa();
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter') {
+    if (document.activeElement.id==='d-price') addAcq();
+    if (document.activeElement.id==='t-max') addTarget();
+  }
+});
+
+// init
+renderKeepers();
+renderNeeds('needs-grid');
+renderTargets();
+updateBudget();
+</script>
+</body>
+</html>
